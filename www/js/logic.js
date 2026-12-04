@@ -262,7 +262,7 @@
     let prev = i > 0 ? endlessStage(seed, i - 1).world : null;
     let w;
     do { w = r.pick(WORLDS).id; } while (w === prev);
-    return { world: w, difficulty: 1 + i * 0.6, seed: (seed + i * 104729) >>> 0, short: true };
+    return { world: w, difficulty: 1 + i * 0.45, seed: (seed + i * 104729) >>> 0, short: true };
   }
   function endlessScore(stageScores) { return stageScores.reduce((a, b) => a + b, 0); }
 

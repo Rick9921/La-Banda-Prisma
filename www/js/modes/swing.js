@@ -104,8 +104,9 @@ function pixLine(x0, y0, x1, y1, col) {
       for (const it of s.items) if (!it.got && Math.abs(it.x - p.x) < 9 && Math.abs(it.y - (p.y - 12)) < 12) { it.got = true; if (it.kind === 'coin') addCoin(s, 1, it.x - s.cam, it.y); else addGem(s, it.x - s.cam, it.y, '#3ee08f'); }
       for (const dr of s.drones) {
         dr.y = dr.y0 + Math.sin(t * dr.spd + dr.ph) * dr.amp;
-        if (Math.abs(dr.x - p.x) < 10 && Math.abs(dr.y - (p.y - 12)) < 12 && s.inv <= 0) { if (hurt(s) && p.st === 'swing') { p.st = 'air'; p.vx = -40; p.vy = 0; p.grabLock = 0.4; } }
+        if (Math.abs(dr.x - p.x) < 10 && Math.abs(dr.y - (p.y - 12)) < 12 && s.inv <= 0) { if (hurt(s)) { dr.hit = 1; FX.burst(dr.x - s.cam, dr.y, '#8c8aa6', 12, 80); } }
       }
+      for (const l of s.ledges) if (l.cp > s.checkpoint && !l.goal && p.x > l.x + l.w / 2) { checkpoint(s, l.cp); heal(s); }
       // jefe: la Grúa Gris persigue
       if (!s.bossOn && p.x > s.bossX) { s.bossOn = true; s.claw = { x: p.x - 260 }; s.bossMax = s.endX - s.bossX; }
       if (s.claw) {

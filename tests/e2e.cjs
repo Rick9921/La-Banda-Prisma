@@ -156,6 +156,21 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + msg); if (!
   await p.evaluate(() => { GAME.api.startPlay('kart', { difficulty: 0, seed: 3 }, { title: 'MUNDO 4: CIRCUITO NEÓN' }); GAME.ff(10); });
   await shot('43-vertical-kart');
 
+  // ---------- Balance: cada modo se puede terminar (piloto automático) en dificultades de Ruta Infinita ----------
+  await p.setViewportSize({ width: 915, height: 427 });
+  for (const m of ['drive', 'swing', 'run', 'kart', 'dodge', 'plaza', 'surf']) {
+    let res = '';
+    for (const d of [1, 2.2, 3.4, 4.6]) for (const seed of [11, 222, 3333]) {
+      res += await p.evaluate(([m, d, seed]) => {
+        GAME.god = true; GAME.autoplay = true; GAME.api.startPlay(m, { difficulty: d, seed, short: true }, { title: 'X' });
+        for (let i = 0; i < 40; i++) { const P = GAME.api.PLAY; if (GAME.api.DLG.active()) GAME.api.DLG.lines = null; if (P.s.done) return P.s.done.win ? 'W' : 'L'; GAME.ff(5); }
+        return 'T';
+      }, [m, d, seed]);
+    }
+    ok(/^W+$/.test(res), 'balance ' + m + ' completable en 12 etapas ' + res);
+  }
+  await p.evaluate(() => { GAME.god = false; GAME.autoplay = false; });
+
   ok(errs.length === 0, 'sin errores de JavaScript ' + JSON.stringify(errs.slice(0, 5)));
   ok((await p.evaluate(() => GAME.errors.length)) === 0, 'sin errores atrapados en el bucle ' + JSON.stringify(await p.evaluate(() => GAME.errors.slice(0, 3))));
   await b.close();

@@ -87,7 +87,8 @@
     },
     carUpdate(s, c, dt, steer, driftHeld) {
       const T = s.T;
-      const top = (c.R.id === 'player' ? 150 : 150 * c.R.skill * (1 + s.D.d * 0.04)) * s.mods.speed * (c.R.boss ? 1 + s.D.d * 0.02 : 1);
+      const dd = Math.min(5, s.D.d);
+      const top = (c.R.id === 'player' ? 150 : 150 * c.R.skill * (c.R.boss ? 0.94 + dd * 0.025 : 0.95 + dd * 0.02)) * s.mods.speed;
       const on = T.onRoad(c.x, c.y);
       let max = on ? top : top * 0.45;
       if (c.boost > 0) { c.boost -= dt; max *= 1.45; }

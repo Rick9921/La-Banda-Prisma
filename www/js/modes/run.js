@@ -23,7 +23,7 @@
         if (boss && r.chance(0.5)) s.obs.push({ kind: 'ice', x: x + r.range(60, 120), y: -40, falling: false });
         x += r.range(gapMin, gapMin * 1.8);
       }
-      if (boss) { const bx = s.bossX + 400; [0.25, 0.55, 0.85].forEach((f) => s.items.push({ kind: 'bell', x: bx + (end - bx) * f, y: GROUND - 56 })); }
+      if (boss) { const bx = s.bossX + 400; [0.25, 0.55, 0.85].forEach((f) => { const bxx = bx + (end - bx) * f; s.items.push({ kind: 'bell', x: bxx, y: GROUND - 56 }); s.obs = s.obs.filter((o) => o.kind === 'ice' || o.x < bxx - 110 || o.x > bxx + 70); s.gaps = s.gaps.filter((q) => q.x + q.w < bxx - 110 || q.x > bxx + 70); }); }
       x = end;
     }
     s.endX = x + 200;
@@ -72,7 +72,7 @@
         if (o.kind === 'sign') { if (!sliding && s.y > GROUND - 32 && top < GROUND - 20) { o.hit = true; this.bump(s); } }
         else { const h = o.kind === 'sled' ? 12 : 22; if (s.y > GROUND - h) { o.hit = true; this.bump(s); } }
       }
-      for (const it of s.items) if (!it.got && Math.abs(it.x - s.x) < 10 && it.y > top - 8 && it.y < s.y + 4) {
+      for (const it of s.items) if (!it.got && Math.abs(it.x - s.x) < (it.kind === 'bell' ? 15 : 10) && it.y > top - (it.kind === 'bell' ? 14 : 8) && it.y < s.y + 4) {
         it.got = true;
         if (it.kind === 'coin') addCoin(s, 1, it.x - s.cam, it.y);
         else if (it.kind === 'gem') addGem(s, it.x - s.cam, it.y, '#6fd3ff');
@@ -84,7 +84,7 @@
       if (s.chase <= 0) { hurt(s); s.chase = 55; FX.text(60, 120, '¡TE ALCANZÓ!', PAL.red); }
       for (let k = s.secX.length - 1; k >= 0; k--) if (s.x > s.secX[k]) { checkpoint(s, k + 1); break; }
       if (!s.bossOn && s.x > s.bossX) { s.bossOn = true; s.bossMax = 3; s.bossHp = 3; }
-      if (s.x >= s.endX - 100) { if (s.bells >= 3 || !s.bossOn) s.done = { win: true }; else { s.done = null; s.x = s.bossX + 300; FX.text(W / 2, 80, '¡FALTAN CAMPANAS!', PAL.red); for (const it of s.items) if (it.kind === 'bell' && !it.got) it.got = false; } }
+      if (s.x >= s.endX - 100) { if (s.bells >= 3 || !s.bossOn) s.done = { win: true }; else { s.done = null; s.x = s.bossX + 300; FX.text(W / 2, 80, '¡FALTAN CAMPANAS!', PAL.red); s.chase = Math.max(s.chase, 60); } }
       s.progress = L.clamp(s.x / s.endX, 0, 1);
       s.cam = s.x - 110;
       s.score += s.speed * dt * 0.05;
@@ -99,7 +99,7 @@
         if (o.kind === 'sign' && dx < 40) return { hit: { down: !sliding && s.onGround }, held: { down: true } };
         if ((o.kind === 'snowman' || o.kind === 'sled') && dx < 40 && dx > 16 && s.onGround) return { hit: { a: true } };
       }
-      for (const it of s.items) { if (it.kind !== 'bell' || it.got) continue; const dx = it.x - s.x; if (dx > 18 && dx < 34 && s.onGround) return { hit: { a: true } }; }
+      for (const it of s.items) { if (it.kind !== 'bell' || it.got) continue; const tt = (it.x - s.x) / Math.max(60, s.speed); if (tt > 0.04 && tt < 0.12 && s.onGround) return { hit: { a: true } }; }
       for (const gp of s.gaps) { const dx = gp.x - s.x; if (dx > 0 && dx < 26 && s.onGround) return { hit: { a: true } }; if (s.x > gp.x && s.x < gp.x + gp.w && s.jumps === 1 && s.vy > 0) return { hit: { a: true } }; }
       return {};
     },
