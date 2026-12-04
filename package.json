@@ -1,0 +1,21 @@
+{
+  "name": "la-banda-prisma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "La Banda Prisma: Ruta del Arrebol — juego de 7 modos en pixel art 16-bit para Android y web",
+  "scripts": {
+    "test": "node --test tests/logic.test.cjs",
+    "e2e": "node tests/e2e.cjs",
+    "serve": "cd www && python3 -m http.server 8917"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/app": "6.0.2",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0",
+    "playwright-core": "^1.49.0"
+  }
+}
