@@ -93,11 +93,12 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + msg); if (!
   // ---------- Ruta Infinita ----------
   await tapButton('RUTA INFINITA');
   await p.waitForTimeout(300); await shot('09-etapa');
-  for (let k = 0; k < 4; k++) {
-    await p.evaluate(() => GAME.ff(2.2));
-    await playUntilDone('2' + k + '-infinita', 6);
-    console.log('  etapa', k, JSON.stringify(await p.evaluate(() => ({ run: GAME.api.RUN && GAME.api.RUN.i, id: GAME.api.PLAY && GAME.api.PLAY.id, done: GAME.api.PLAY && GAME.api.PLAY.s.done, ui: GAME.ui.map((u) => u.label) }))));
-    await p.waitForTimeout(150);
+  await p.evaluate(() => { GAME.god = true; GAME.autoplay = true; });
+  let shotK = 0;
+  for (let k = 0; k < 400; k++) {
+    const st = await p.evaluate(() => { if (GAME.api.DLG.active()) GAME.api.DLG.lines = null; GAME.ff(3); const P = GAME.api.PLAY; return { i: GAME.api.RUN.i, t: P ? P.s.t : 0, id: P && P.id }; });
+    if (st.t > 6 && st.t < 9.5 && shotK <= st.i && shotK < 4) { await shot('2' + shotK + '-infinita-' + st.id); shotK = st.i + 1; }
+    if (st.i >= 4) break;
   }
   const run = await p.evaluate(() => ({ i: GAME.api.RUN.i, best: SAVE.endless.bestStage }));
   ok(run.i >= 4 && run.best >= 4, 'Ruta Infinita encadena etapas (' + run.i + ')');
@@ -133,7 +134,7 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + msg); if (!
   await tapButton('VOLVER');
 
   // ---------- Pausa y reintento desde bandera ----------
-  await tapButton('HISTORIA'); await tapLogical(await p.evaluate(() => 20 + 0.24 * (GAME.api.W - 40)), 0.48 * 216);
+  await tapButton('HISTORIA'); { const n = await p.evaluate(() => [20 + MAPNODES[1][0] * (GAME.api.W - 40), MAPNODES[1][1] * 216]); await tapLogical(n[0], n[1]); }
   await tapButton('¡A JUGAR!');
   await p.evaluate(() => { GAME.autoplay = true; GAME.god = true; GAME.ff(3); });
   await tapLogical(await p.evaluate(() => GAME.api.W - 8), 6);

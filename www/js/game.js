@@ -10,12 +10,30 @@ function hurt(s, amount) {
   s.inv = 1.4; s.hits = (s.hits || 0) + 1;
   AU.sfx('hit'); vibrate(80); GAME.shake = 0.35;
   if (s.hp <= 0) { s.hp = 0; s.done = { win: false }; }
+  else chat(s, s.hp === 1 ? CHAT.low[0] : CHAT.hurt[(s.hits || 0) % CHAT.hurt.length]);
   return true;
+}
+const CHAT = {
+  start: { drive: ['LULA', '¿Llegamos ya? ¡Sigamos!'], swing: ['NINA', '¡Agarrate fuerte!'], run: ['CHISPA', '¡Corré, que nos alcanza!'], kart: ['TOBI', '¡Te cubro, Nina!'], dodge: ['TOBI', '¡Ojo con los chorros!'], plaza: ['LULA', '¡Uno, dos, tres... a cantar!'], surf: ['LULA', '¡Qué ola! ¡Vamos juntas!'] },
+  flag: [['NINA', '¡Bandera! Vamos bien.'], ['TOBI', 'Si nos caemos, volvemos acá.'], ['CHISPA', '¡Bip! Progreso guardado.']],
+  hurt: [['CHISPA', '¡Bip! Eso dolió.'], ['LULA', '¡Uy! ¡Cuidado!'], ['TOBI', '¡Aguantá, ya casi!']],
+  low: [['NINA', '¡Un golpe más y nos destiñen!']],
+};
+function chat(s, line, force) { if (!line || (!force && s.chat && s.chat.t > 0.8)) return; s.chat = { who: line[0], txt: line[1], t: 2.6 }; }
+function drawChat(s, y) {
+  if (!s.chat || s.chat.t <= 0) return;
+  const w = Math.min(230, textW(s.chat.txt) + 40), x = 4;
+  g.globalAlpha = Math.min(1, s.chat.t * 3);
+  frame(x, y, w, 26, PAL.navy);
+  rect(x + 3, y + 3, 20, 20, PAL.white); g.drawImage(ART.portrait(s.chat.who), 0, 0, 32, 32, x + 4, y + 4, 18, 18);
+  text((L.SPEAKERS[s.chat.who] || {}).name || s.chat.who, x + 27, y + 4, PAL.gold);
+  text(s.chat.txt, x + 27, y + 14, PAL.white);
+  g.globalAlpha = 1;
 }
 function heal(s) { if (s.hp < s.maxHp) { s.hp++; AU.sfx('heal'); return true; } s.score += 100; AU.sfx('coin'); return false; }
 function addCoin(s, n, x, y) { const m = (s.mods && s.mods.coins) || 1; s.coins += (n || 1) * m; s.score += 10 * (n || 1) * m; AU.sfx('coin'); if (x != null) FX.burst(x, y, '#ffd23f', 5, 40); }
 function addGem(s, x, y, col) { s.gems = (s.gems || 0) + 1; s.score += 100; s.coins += 5; AU.sfx('gem'); if (x != null) { FX.burst(x, y, col || '#5fe3ff', 12, 70); FX.text(x, y - 8, '+100', col); } }
-function checkpoint(s, idx) { if (idx > s.checkpoint) { s.checkpoint = idx; AU.sfx('flag'); toast('¡BANDERA DE CONTROL!'); } }
+function checkpoint(s, idx) { if (idx > s.checkpoint) { s.checkpoint = idx; AU.sfx('flag'); toast('¡BANDERA DE CONTROL!'); chat(s, CHAT.flag[idx % CHAT.flag.length], true); } }
 function say(s, lines) { s.say = (s.say || []).concat(lines); }
 function baseState(opts, maxHp) {
   const mods = Object.assign({ speed: 1, density: 1, coins: 1, bossHp: 1 }, opts.mods || {});
@@ -23,7 +41,7 @@ function baseState(opts, maxHp) {
   return { t: 0, hp: opts.carryHp != null ? Math.min(opts.carryHp, maxHp) : mhp, maxHp: mods.hp || maxHp, coins: 0, score: 0, gems: 0, inv: 0, checkpoint: opts.checkpoint || 0,
     done: null, say: [], bossOn: false, bossHp: 0, bossMax: 1, progress: 0, flags: [], opts, mods, D: L.diff(opts.difficulty || 0), rng: L.makeRng(opts.seed || 1234), stats: {} };
 }
-function toast(t) { GAME.toast.push({ t, life: 2.2 }); }
+function toast(t) { GAME.toast.push({ t, life: 1.6 }); }
 
 // ---------- HUD ----------
 function drawHUD(s, title) {
@@ -170,7 +188,7 @@ const SceneMenu = {
 };
 
 // ---------- Mapa del Arrebol (historia) ----------
-const MAPNODES = [[0.1, 0.72], [0.24, 0.48], [0.38, 0.7], [0.52, 0.42], [0.65, 0.66], [0.78, 0.4], [0.9, 0.62]];
+const MAPNODES = [[0.1, 0.78], [0.24, 0.57], [0.38, 0.77], [0.52, 0.54], [0.65, 0.75], [0.78, 0.53], [0.9, 0.72]];
 const SceneMap = {
   sel: null,
   enter() { AU.startSong('map'); this.sel = null; },
@@ -181,6 +199,7 @@ const SceneMap = {
     rect(0, 16, W, H - 16, 'rgba(20,12,40,0.35)');
     text('EL ARREBOL', W / 2, 20, PAL.white, 2, 'c');
     text(done < 7 ? `PRISMAS: ${done}/7` : '¡EL ARREBOL TIENE TODOS SUS COLORES!', W / 2, 38, PAL.gold, 1, 'c');
+    if (done < 7) text(done === 0 ? 'EL BARÓN GRIS SE LLEVÓ LOS COLORES. ¡RECUPERALOS!' : 'CADA PRISMA LE DEVUELVE COLOR AL MAPA', W / 2, 50, PAL.white, 1, 'c');
     const pts = MAPNODES.map(([a, b]) => [Math.round(20 + a * (W - 40)), Math.round(b * H)]);
     for (let i = 0; i < pts.length - 1; i++) {
       const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
@@ -197,7 +216,8 @@ const SceneMap = {
       else text(unlocked ? String(w.n) : '?', x, y - 3, unlocked ? PAL.white : PAL.gray2, 1, 'c');
       const st = SAVE.stars[w.id] || 0;
       for (let k = 0; k < 3; k++) text('*', x - 7 + k * 6, y + r + 2, k < st ? PAL.gold : PAL.gray2, 1);
-      if (isNext) text('¡ACÁ!', x, y - r - 10, PAL.gold, 1, 'c');
+      if (isNext) { text('¡ACÁ!', x, y - r - 20, PAL.gold, 1, 'c'); }
+      if (unlocked) text(w.name.split(' ').slice(-1)[0], x, y - r - 10, isDone ? w.color : PAL.white, 1, 'c');
       if (UI.tapIn(x - 18, y - 18, 36, 36)) { AU.sfx(unlocked ? 'select' : 'back'); if (unlocked) this.sel = w.id; else toast('PRIMERO RECUPERÁ EL PRISMA ANTERIOR'); }
     });
     if (this.sel) {
@@ -272,6 +292,8 @@ const ScenePlay = {
       return;
     }
     if (GAME.autoplay && mode.auto) IN.virt = Object.assign({ held: {}, hit: {} }, mode.auto(s) || {}); else IN.virt = null;
+    if (s.t === 0) chat(s, CHAT.start[P.id], true);
+    if (s.chat) s.chat.t -= dt;
     s.t += dt; if (s.inv > 0) s.inv -= dt;
     mode.update(s, dt);
     FX.update(dt);
@@ -285,6 +307,7 @@ const ScenePlay = {
     g.restore();
     if (P.mode.controls && !s.done && !DLG.active() && !P.paused) for (const b of P.mode.controls(s)) drawCtl(b, held(b.id));
     drawHUD(s, P.title);
+    if (!s.done) drawChat(s, P.id === 'kart' ? 56 : 50);
     if (s.done) {
       rect(0, H / 2 - 18, W, 30, 'rgba(20,12,40,0.7)');
       text(s.done.win ? '¡LO LOGRASTE!' : '¡UY!', W / 2, H / 2 - 10, s.done.win ? PAL.gold : PAL.red, 2, 'c');
@@ -389,7 +412,7 @@ const SceneEnding = {
     // la banda en La Cotorra al atardecer con el Barón
     rect(0, 168, W, 4, '#4b4866'); rect(0, 172, W, 44, '#3a3460'); for (let i = -((t * 60) % 24); i < W; i += 24) rect(i, 175, 12, 2, '#ffd23f');
     drawVanSide(W * 0.18, 172, t);
-    g.drawImage(ART.char('baron', SAVE.sel.fit.baron || 0, 'wave', Math.floor(t * 3)), Math.round(W * 0.18 + 56), 132);
+    g.drawImage(ART.char('baron', SAVE.sel.fit.baron || 0, 'wave', Math.floor(t * 3)), Math.round(W * 0.18 + 58), 147);
     g.drawImage(ART.char('chispa', SAVE.sel.fit.chispa || 0, 'run', Math.floor(t * 8)), Math.round(W * 0.18 - 26), 148);
     const y0 = 200 - t * 14;
     CREDITS.forEach((c, i) => { const y = y0 + i * 14; if (y > 16 && y < 160) text(c, W * 0.66, y, i === 0 ? PAL.gold : PAL.white, 1, 'c'); });
@@ -584,13 +607,14 @@ let acc = 0, last = 0;
 function tick(dt) {
   GAME.t += dt; GAME.frames++;
   if (GAME.shake > 0) GAME.shake -= dt;
-  for (const t of GAME.toast) t.life -= dt; GAME.toast = GAME.toast.filter((t) => t.life > 0);
+  if (GAME.toast.length) { GAME.toast[0].life -= dt * (GAME.toast.length > 3 ? 2 : 1); if (GAME.toast[0].life <= 0) GAME.toast.shift(); }
   if (GAME.scene.update) GAME.scene.update(dt);
 }
 function render() {
   g.imageSmoothingEnabled = false; GAME.ui = [];
   GAME.scene.draw();
-  GAME.toast.slice(-3).forEach((t, i) => { const w = textW(t.t) + 12; frame(W / 2 - w / 2, 40 + i * 16, w, 14, '#3a2a6a', PAL.gold); text(t.t, W / 2, 44 + i * 16, PAL.white, 1, 'c'); });
+  const tt = GAME.toast[0];
+  if (tt) { const w = textW(tt.t) + 12, ty = GAME.scene === ScenePlay ? 40 : H - 18; frame(W / 2 - w / 2, ty, w, 14, '#3a2a6a', PAL.gold); text(tt.t, W / 2, ty + 4, PAL.white, 1, 'c'); }
 }
 function loop(ts) {
   const dt = Math.min(0.1, (ts - last) / 1000 || 0); last = ts;
