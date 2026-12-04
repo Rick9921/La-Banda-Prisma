@@ -36,8 +36,8 @@
       if (T.stun > 0) T.stun -= dt; if (T.flash > 0) T.flash -= dt;
       if (T.stun <= 0) { T.x += T.vx * dt * (1 + s.phase * 0.3); if (T.x < 40 || T.x > W - 40) { T.vx *= -1; T.x = L.clamp(T.x, 40, W - 40); } }
       // fases
-      if (s.phase < 2 && s.pt > PHASE_T[s.phase] * (s.opts.short ? 0.6 : 1)) { s.phase++; s.pt = 0; checkpoint(s, s.phase); s.b = []; if (s.phase === 2) { s.bossOn = true; s.bossMax = s.bossHp = 4 * Math.max(1, Math.round(s.D.bossHp * s.mods.bossHp)); } }
-      if (s.phase === 2 && !s.bossOn) { s.bossOn = true; s.bossMax = s.bossHp = 4 * Math.max(1, Math.round(s.D.bossHp * s.mods.bossHp)); }
+      if (s.phase < 2 && s.pt > PHASE_T[s.phase] * (s.opts.short ? 0.6 : 1)) { s.phase++; s.pt = 0; checkpoint(s, s.phase); s.b = []; if (s.phase === 2) { s.bossOn = true; s.bossMax = s.bossHp = 3 + Math.max(1, Math.round(s.D.bossHp * s.mods.bossHp)); } }
+      if (s.phase === 2 && !s.bossOn) { s.bossOn = true; s.bossMax = s.bossHp = 3 + Math.max(1, Math.round(s.D.bossHp * s.mods.bossHp)); }
       s.progress = s.phase < 2 ? (s.phase + Math.min(1, s.pt / PHASE_T[s.phase])) / 3 : 1;
       const pats = [['aim', 'spread', 'aim', 'wall'], ['aim', 'hose', 'spread', 'rain', 'wall'], ['spread', 'hose', 'rain', 'aim', 'wall', 'spread']][s.phase];
       if (T.stun <= 0) { s.fireT -= dt; if (s.fireT <= 0) { this.fire(s, pats[s.patIdx++ % pats.length]); s.fireT = Math.max(0.7, (s.phase === 2 ? 1.7 : 2.2) - s.D.d * 0.1); } }
@@ -47,9 +47,9 @@
       for (const r of s.rocks) { r.t += dt; if (r.t > r.warn && !r.hit) { r.hit = true; GAME.shake = Math.max(GAME.shake, 0.15); FX.burst(r.x, r.y, '#a89a8a', 8, 60); if (Math.hypot(r.x - s.px, r.y - s.py) < 11) hurt(s); } }
       s.rocks = s.rocks.filter((r) => r.t < r.warn + 0.6);
       // latas y monedas
-      s.canT -= dt; if (s.canT <= 0) { s.canT = s.rng.range(2.2, 3.4); s.cans.push({ x: s.rng.range(30, W - 30), y: 20 }); }
+      s.canT -= dt; if (s.canT <= 0) { s.canT = s.phase === 2 ? s.rng.range(1.5, 2.3) : s.rng.range(2.2, 3.4); s.cans.push({ x: s.rng.range(30, W - 30), y: 20, heart: s.rng.chance(0.12) && s.hp < s.maxHp }); }
       s.coinT -= dt; if (s.coinT <= 0) { s.coinT = s.rng.range(0.6, 1.2); s.coinsL.push({ x: s.rng.range(20, W - 20), y: 20 }); }
-      for (const c of s.cans) { c.y += 40 * dt; if (Math.hypot(c.x - s.px, c.y - s.py) < 12) { c.got = true; s.meter = Math.min(100, s.meter + 50); AU.sfx('gem'); FX.text(c.x, c.y - 10, '+PINTURA', PAL.orange); } }
+      for (const c of s.cans) { c.y += 40 * dt; if (Math.hypot(c.x - s.px, c.y - s.py) < 12) { c.got = true; if (c.heart) { heal(s); FX.text(c.x, c.y - 10, '+CORAZÓN', PAL.red); } else { s.meter = Math.min(100, s.meter + 50); AU.sfx('gem'); FX.text(c.x, c.y - 10, '+PINTURA', PAL.orange); } } }
       for (const c of s.coinsL) { c.y += 50 * dt; if (Math.hypot(c.x - s.px, c.y - s.py) < 10) { c.got = true; addCoin(s, 1, c.x, c.y); } }
       s.cans = s.cans.filter((c) => !c.got && c.y < H + 10); s.coinsL = s.coinsL.filter((c) => !c.got && c.y < H + 10);
       // lanzar globo de color
@@ -88,7 +88,7 @@
       const t = s.t, T = s.truck;
       this.backdrop(t, s.scroll);
       for (const r of s.rocks) { if (!r.hit) { const k = Math.min(1, Math.max(0, r.t) / r.warn); rect(r.x - 8 * k, r.y - 4 * k, 16 * k, 8 * k, 'rgba(20,12,40,0.5)'); if (r.t > r.warn - 0.3) { rect(r.x - 5, r.y - 6 - (r.warn - r.t) * 200, 10, 8, '#a89a8a'); } } else rect(r.x - 6, r.y - 3, 12, 6, '#a89a8a'); }
-      for (const c of s.cans) { rect(c.x - 4, c.y - 5, 8, 10, '#e8e0d0'); rect(c.x - 4, c.y - 2, 8, 4, ['#ff6f91', '#3ee08f', '#ffd23f'][Math.floor(c.x) % 3]); rect(c.x - 4, c.y - 6, 8, 1, '#8c8aa6'); }
+      for (const c of s.cans) { if (c.heart) { g.drawImage(ART.heart(true), Math.round(c.x - 3), Math.round(c.y - 3)); continue; } rect(c.x - 4, c.y - 5, 8, 10, '#e8e0d0'); rect(c.x - 4, c.y - 2, 8, 4, ['#ff6f91', '#3ee08f', '#ffd23f'][Math.floor(c.x) % 3]); rect(c.x - 4, c.y - 6, 8, 1, '#8c8aa6'); }
       for (const c of s.coinsL) g.drawImage(ART.coin(Math.floor(t * 10)), Math.round(c.x - 4), Math.round(c.y - 4));
       // camión desde arriba
       const tx = Math.round(T.x), ty = Math.round(T.y);

@@ -156,7 +156,7 @@
         const bossFin = s.finishOrder.indexOf('boss'), meFin = s.finishOrder.indexOf('player');
         const win = bossFin < 0 || meFin < bossFin;
         s.score += (5 - s.place) * 800;
-        s.done = win ? { win: true, kartFirst: s.place === 1, place: s.place } : { win: false, place: s.place };
+        s.done = win ? { win: true, kartFirst: s.place === 1, place: s.place } : { win: false, place: s.place, reason: 'RUEDA GRIS LLEGÓ PRIMERO. ¡USÁ LOS TURBOS!' };
         if (!win && !GAME.god) s.hp = 0; else if (!win) s.done = { win: true, place: s.place };
       }
       s.cam.x += (s.me.x + Math.cos(s.me.h) * 40 - s.cam.x) * Math.min(1, dt * 5);

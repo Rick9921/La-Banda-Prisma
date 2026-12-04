@@ -179,7 +179,7 @@
       sel: { char: 'nina', fit: { nina: 0, tobi: 0, lula: 0, chispa: 0, baron: 0 } },
       ach: {},
       stats: { plays: 0, wins: 0, deaths: 0, friends: 0, gems: 0, drifts: 0, perfects: 0, tricks: 0, jumps: 0, bossWins: 0, kartFirst: 0, noHit: 0, maxCombo: 0 },
-      settings: { music: true, sfx: true, vib: true },
+      settings: { music: true, sfx: true, vib: true, easy: false },
     };
   }
   function migrate(raw) {

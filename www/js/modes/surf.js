@@ -26,7 +26,7 @@
       const steer = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
       if (!s.air) {
         s.lean += steer * dt * 2.2;
-        s.lean += (sl - s.lean) * dt * 0.6; // la ola empuja un poco
+        s.lean += (sl - s.lean) * dt * 1.1; // la ola empuja un poco
         const err = s.lean - sl;
         s.bal += (Math.abs(err) > 0.28 ? Math.abs(err) * dt * 2.4 : -dt * 0.8);
         s.bal = L.clamp(s.bal, 0, 1.2);

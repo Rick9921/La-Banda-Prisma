@@ -36,6 +36,7 @@ function addGem(s, x, y, col) { s.gems = (s.gems || 0) + 1; s.score += 100; s.co
 function checkpoint(s, idx) { if (idx > s.checkpoint) { s.checkpoint = idx; AU.sfx('flag'); toast('¡BANDERA DE CONTROL!'); chat(s, CHAT.flag[idx % CHAT.flag.length], true); } }
 function say(s, lines) { s.say = (s.say || []).concat(lines); }
 function baseState(opts, maxHp) {
+  if (typeof SAVE !== 'undefined' && SAVE && SAVE.settings && SAVE.settings.easy) maxHp += 2;
   const mods = Object.assign({ speed: 1, density: 1, coins: 1, bossHp: 1 }, opts.mods || {});
   const mhp = opts.hp != null ? Math.min(opts.hp, maxHp) : (mods.hp || maxHp);
   return { t: 0, hp: opts.carryHp != null ? Math.min(opts.carryHp, maxHp) : mhp, maxHp: mods.hp || maxHp, coins: 0, score: 0, gems: 0, inv: 0, checkpoint: opts.checkpoint || 0,
@@ -383,7 +384,7 @@ function SceneResults(R) {
       text('PUNTOS: ' + L.fmtNum(R.result.score), W / 2, 116, PAL.white, 1, 'c');
       text('MONEDAS: +' + R.result.coins, W / 2, 128, PAL.gold, 1, 'c');
       if (R.newBest && win) text('¡NUEVO RÉCORD!', W / 2, 140, Math.floor(GAME.t * 4) % 2 ? PAL.gold : PAL.pink, 1, 'c');
-      if (!win) text('TOCÁ REINTENTAR: ARRANCÁS DESDE LA ÚLTIMA BANDERA.', W / 2, 140, PAL.white, 1, 'c');
+      if (!win) text(R.result.extra && R.result.extra.reason ? R.result.extra.reason : 'TOCÁ REINTENTAR: ARRANCÁS DESDE LA ÚLTIMA BANDERA.', W / 2, 140, PAL.white, 1, 'c');
       if (this.t < 0.6) return;
       if (win) {
         if (UI.button('SEGUIR', W / 2 - 60, 160, 120, 26, { color: '#1d8a5a' })) {
@@ -592,11 +593,11 @@ const SceneSettings = {
     text('AJUSTES', W / 2, 6, PAL.gold, 2, 'c');
     const S = SAVE.settings;
     const row = (lab, key, y) => { if (UI.button(lab + ': ' + (S[key] ? 'SÍ' : 'NO'), W / 2 - 90, y, 180, 22, { color: S[key] ? '#1d8a5a' : PAL.gray2 })) { S[key] = !S[key]; storeSave(); if (key === 'music') { if (S.music) AU.startSong('title', true); } } };
-    row('MÚSICA', 'music', 30); row('EFECTOS', 'sfx', 58); row('VIBRACIÓN', 'vib', 86);
-    if (UI.button(this.confirm ? '¿SEGURO? TOCÁ OTRA VEZ' : 'BORRAR PROGRESO', W / 2 - 90, 120, 180, 22, { color: this.confirm ? PAL.red2 : PAL.navy2 })) {
+    row('MÚSICA', 'music', 26); row('EFECTOS', 'sfx', 52); row('VIBRACIÓN', 'vib', 78); row('AYUDA (+2 CORAZONES)', 'easy', 104);
+    if (UI.button(this.confirm ? '¿SEGURO? TOCÁ OTRA VEZ' : 'BORRAR PROGRESO', W / 2 - 90, 136, 180, 22, { color: this.confirm ? PAL.red2 : PAL.navy2 })) {
       if (this.confirm) { SAVE = L.defaultSave(); storeSave(); ART.clearCache('p|'); this.confirm = 0; toast('PROGRESO BORRADO'); } else this.confirm = 1;
     }
-    if (UI.button('CRÉDITOS', W / 2 - 90, 150, 180, 22)) go(SceneEnding);
+    if (UI.button('CRÉDITOS', W / 2 - 90, 162, 180, 22)) go(SceneEnding);
     if (UI.button('VOLVER', 4, H - 22, 60, 18)) go(SceneMenu);
   },
 };

@@ -53,6 +53,7 @@
           s.judgeTxt = res === 'perfect' ? '¡PERFECTO!' : '¡BIEN!'; s.judgeT = 0.4;
           AU.note(60 + SCALE[(lane * 2 + s.combo) % SCALE.length] + (lane === 2 ? 12 : 0), 'square', 0.18, 0.16);
           FX.burst(HITX, LANE_Y[lane], LANE_COL[lane], res === 'perfect' ? 10 : 5, 60);
+          if (s.combo % 30 === 0 && s.hp < s.maxHp) heal(s);
           if (s.combo % 10 === 0) { addCoin(s, 1, HITX, LANE_Y[lane] - 10); FX.text(W / 2, 98, 'COMBO ' + s.combo, PAL.gold); }
         } else { s.meter -= 1; AU.sfx('miss'); }
       }

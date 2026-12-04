@@ -81,7 +81,7 @@ function pixLine(x0, y0, x1, y1, col) {
         // aterrizar en salientes
         for (const l of s.ledges) if (p.vy > 0 && p.x > l.x && p.x < l.x + l.w && p.y >= l.top && p.y - p.vy * dt <= l.top + 2) {
           p.y = l.top; p.st = 'ledge'; p.wait = 0.15; p.vx = 0;
-          if (l.cp > s.checkpoint && !l.goal) checkpoint(s, l.cp);
+          if (l.cp > s.checkpoint && !l.goal) { checkpoint(s, l.cp); heal(s); }
           if (l.goal) { s.done = { win: true }; FX.burst(p.x - s.cam, p.y - 20, '#3ee08f', 40, 140); }
         }
         if (p.y > WATER) { AU.sfx('splash'); FX.burst(p.x - s.cam, WATER, '#9af0ff', 20, 90); hurt(s); if (!s.done) this.respawn(s); }
